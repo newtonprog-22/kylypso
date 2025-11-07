@@ -1,0 +1,152 @@
+server:
+  port: 8000
+
+jwt:
+  secret: a38EcI0t5mBNYv05Dw1ugCkV0JWJjXYqdOfby3EOJJrPBTCqbqnbyy7tDin5bLRifgp0bEltimwp20PMDNNkPmd8VCT9cTeWxTo5jNzJWzUOyK4KZ9z5ctvhTtMisgYikHPz102NAfHQ8QFYmcwP1nAFF7sXFxUt0JHHdlJrtUGRyDVusYV8a4bFhByysBJzeDrDhTjY8tadUSTn00gZudebfQNLeMeHDIOgb9Q5SLoZ3Ox9E2F0oWo1DJYbzDDY
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    service-url:
+      defaultZone: http://localhost:8001/eureka
+
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: optional:configserver:http://localhost:8002
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: auth
+              uri: lb://auth
+              predicates:
+                - Path=/auth/**
+
+            - id: user-admin
+              uri: lb://user
+              predicates:
+                - Path=/api/v1/user-admin/**
+              filters:
+                - name: AuthenticationFilter
+                  args:
+                    roles: "ADMIN"
+
+            - id: user
+              uri: lb://user
+              predicates:
+                - Path=/api/v1/user/**
+              filters:
+                - name: AuthenticationFilter
+
+            - id: customer
+              uri: lb://customer
+              predicates:
+                - Path=/api/v1/customer/**
+              filters:
+                - name: AuthenticationFilter
+                  args:
+                    roles: "ADMIN"
+
+            - id: product-get-parents
+              uri: lb://product
+              predicates:
+                - Path=/api/v1/product/parents
+                - Method=GET
+
+            - id: product-get
+              uri: lb://product
+              predicates:
+                - Path=/api/v1/product
+                - Method=GET
+              filters:
+                - name: AuthenticationFilter
+
+            - id: product
+              uri: lb://product
+              predicates:
+                - Path=/api/v1/product/**
+              filters:
+                - name: AuthenticationFilter
+                  args:
+                    roles:
+                    - "ADMIN"
+                    - "SALES"
+
+            - id: logistics-order
+              uri: lb://order
+              predicates:
+                - Path=/api/v1/logistics/**
+              filters:
+                - name: AuthenticationFilter
+                  args:
+                    roles:
+                      - "ADMIN"
+                      - "LOGISTICS"
+
+            - id: order
+              uri: lb://order
+              predicates:
+                - Path=/api/v1/order/**
+              filters:
+                - name: AuthenticationFilter
+                  args:
+                    roles:
+                      - "ADMIN"
+                      - "PRODUCTION"
+                      - "SALES"
+
+            - id: production-request
+              uri: lb://production-request
+              predicates:
+                - Path=/api/v1/production-request/**
+              filters:
+                - name: AuthenticationFilter
+                  args:
+                    roles:
+                      - "ADMIN"
+                      - "PRODUCTION"
+                      - "INVENTORY"
+
+            - id: inventory-request
+              uri: lb://inventory-request
+              predicates:
+                - Path=/api/v1/inventory-request/**
+              filters:
+                - name: AuthenticationFilter
+                  args:
+                    roles:
+                      - "ADMIN"
+                      - "PURCHASING"
+                      - "INVENTORY"
+
+            - id: production-stock
+              uri: lb://production-stock
+              predicates:
+                - Path=/api/v1/production-stock/**
+              filters:
+                - name: AuthenticationFilter
+                  args:
+                    roles:
+                      - "ADMIN"
+                      - "PRODUCTION"
+
+            - id: inventory-stock-save
+              uri: lb://inventory-stock
+              predicates:
+                - Path=/api/v1/inventory-stock
+                - Method=POST
+
+            - id: inventory-stock
+              uri: lb://inventory-stock
+              predicates:
+                - Path=/api/v1/inventory-stock/**
+              filters:
+                - name: AuthenticationFilter
+                  args:
+                    roles:
+                      - "ADMIN"
+                      - "INVENTORY"

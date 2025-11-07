@@ -1,0 +1,24 @@
+server:
+  port: 8004
+
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    service-url:
+      defaultZone: http://discovery-server:8001/eureka  # point to eureka in Docker
+
+spring:
+  application:
+    name: user
+  config:
+    import: optional:configserver:http://config-server:8002
+  datasource:
+    url: jdbc:mysql://mysql:3306/kylypso_user
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database: mysql

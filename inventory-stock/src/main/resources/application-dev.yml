@@ -1,0 +1,24 @@
+server:
+  port: 8011
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    service-url:
+      defaultZone: http://localhost:8001/eureka
+
+spring:
+  application:
+    name: inventory-stock
+  config:
+    import: optional:configserver:http://localhost:8002
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/kylypso_inventory_stock
+    username: root
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database: mysql

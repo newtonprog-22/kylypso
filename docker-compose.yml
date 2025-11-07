@@ -1,0 +1,178 @@
+networks:
+  internal:
+    driver: bridge
+
+x-database-credentials: &db-creds
+  SPRING_PROFILES_ACTIVE: prod
+  SPRING_DATASOURCE_USERNAME: user
+  SPRING_DATASOURCE_PASSWORD: pass
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    networks:
+      - internal
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  discovery-server:
+    build: ./discovery-server
+    container_name: discovery-server
+    ports:
+      - "8001:8001"
+    networks:
+      - internal
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+    ports:
+      - "8000:8000"
+    networks:
+      - internal
+    depends_on:
+      - discovery-server
+
+  user-service:
+    build: ./user
+    container_name: user-service
+    networks:
+      - internal
+    environment:
+      <<: *db-creds
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/kylypso_user
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+
+  auth-service:
+    build: ./auth
+    container_name: auth-service
+    networks:
+      - internal
+    environment:
+      <<: *db-creds
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/kylypso_auth
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+
+  customer-service:
+    build: ./customer
+    container_name: customer-service
+    networks:
+      - internal
+    environment:
+      <<: *db-creds
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/kylypso_customer
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+
+  inventory-request-service:
+    build: ./inventory-request
+    container_name: inventory-request-service
+    networks:
+      - internal
+    environment:
+      <<: *db-creds
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/kylypso_inventory_request
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+
+  inventory-stock-service:
+    build: ./inventory-stock
+    container_name: inventory-stock-service
+    networks:
+      - internal
+    environment:
+      <<: *db-creds
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/kylypso_inventory_stock
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+
+  order-service:
+    build: ./order
+    container_name: order-service
+    networks:
+      - internal
+    environment:
+      <<: *db-creds
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/kylypso_order
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+
+  product-service:
+    build: ./product
+    container_name: product-service
+    networks:
+      - internal
+    environment:
+      <<: *db-creds
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/kylypso_product
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+
+  production-request-service:
+    build: ./production-request
+    container_name: production-request-service
+    networks:
+      - internal
+    environment:
+      <<: *db-creds
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/kylypso_production_request
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+
+  production-stock-service:
+    build: ./production-stock
+    container_name: production-stock-service
+    networks:
+      - internal
+    environment:
+      <<: *db-creds
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/kylypso_production_stock
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_started
+
+volumes:
+  mysql_data:

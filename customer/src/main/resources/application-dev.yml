@@ -1,0 +1,24 @@
+server:
+  port: 8005
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8001/eureka
+  instance:
+    hostname: localhost
+
+spring:
+  application:
+    name: customer
+  config:
+    import: optional:configserver:http://localhost:8002
+  datasource:
+    url: jdbc:mysql://localhost:3306/kylypso_customer
+    username: root
+    password:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database: mysql

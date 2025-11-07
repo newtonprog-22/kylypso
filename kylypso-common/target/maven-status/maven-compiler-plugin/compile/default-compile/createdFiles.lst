@@ -1,0 +1,6 @@
+com\kylypso\annotations\HasRole.class
+com\kylypso\dto\AuthUser.class
+com\kylypso\argument_resolvers\CurrentUserArgumentResolver.class
+com\kylypso\annotations\RoleValidationAspect.class
+com\kylypso\handlers\CommonExceptionHandler.class
+com\kylypso\enums\Role.class
